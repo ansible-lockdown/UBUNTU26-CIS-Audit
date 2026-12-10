@@ -5,11 +5,11 @@
 command:
   auditd_4_config:
     title: 6.2.3.4 | Ensure events that modify date and time information are collected | Config
-    exec: grep time-change /etc/audit/rules.d/*.rules
+    exec: grep -h time-change /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -S adjtimex,settimeofday -k time-change'
-    - '-a always,exit -F arch=b64 -S clock_settime -F a0=0x0 -k time-change'
+    - '/^\s*-a always,exit -F arch=b64 -S adjtimex,settimeofday -k time-change\s*$/'
+    - '/^\s*-a always,exit -F arch=b64 -S clock_settime -F a0=0x0 -k time-change\s*$/'
     meta:
       server: 2
       workstation: 2
@@ -20,10 +20,10 @@ command:
       - CM-6
   auditd_4_localtime:
     title: 6.2.3.4 | Ensure events that modify date and time information are collected | localtime
-    exec: grep localtime-change /etc/audit/rules.d/*.rules
+    exec: grep -h localtime-change /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -F path=/etc/localtime -F perm=wa -k localtime-change'
+    - '/^\s*-a always,exit -F arch=b64 -F path=/etc/localtime -F perm=wa -k localtime-change\s*$/'
     meta:
       server: 2
       workstation: 2

@@ -5,6 +5,8 @@
 file:
   sshd_access_limited:
     title: 5.1.5 | Ensure sshd access is configured
+    skip: {{ not (or .Vars.ubtu26cis_sshd_allow_users .Vars.ubtu26cis_sshd_allow_groups .Vars.ubtu26cis_sshd_deny_users .Vars.ubtu26cis_sshd_deny_groups) }}
+    skip-reason: no sshd allow or deny list is set (ubtu26cis_sshd_allow_users, allow_groups, deny_users, deny_groups), site policy decides the lists
     path: {{ .Vars.ubtu26cis_sshd_cis_conf }}
     exists: true
     contents:
@@ -20,6 +22,23 @@ file:
     {{ if .Vars.ubtu26cis_sshd_deny_groups }}
     - {{ .Vars.ubtu26cis_sshd_deny_groups }}
     {{ end }}
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 5.1.5
+      NIST800-53R5:
+      - AC-3
+      - MP-2
+command:
+  sshd_access_effective:
+    title: 5.1.5 | Ensure sshd access is configured | sshd -T
+    skip: {{ not (or .Vars.ubtu26cis_sshd_allow_users .Vars.ubtu26cis_sshd_allow_groups .Vars.ubtu26cis_sshd_deny_users .Vars.ubtu26cis_sshd_deny_groups) }}
+    skip-reason: no sshd allow or deny list is set (ubtu26cis_sshd_allow_users, allow_groups, deny_users, deny_groups), site policy decides the lists
+    exec: sshd -T 2>/dev/null | grep -Pi -- '^\h*(allow|deny)(users|groups)\h+\H+'
+    exit-status: 0
+    stdout:
+    - '/(?i)^\s*(allow|deny)(users|groups)\s+\S+/'
     meta:
       server: 1
       workstation: 1

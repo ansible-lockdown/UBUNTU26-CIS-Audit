@@ -9,14 +9,16 @@ command:
     skip-reason: ubtu26cis_dotperm_ansiblemanaged or ubtu26cis_disruption_high is false, the role does not change dot file permissions
     exec: |
       l_valid="$(awk -F/ '$NF != "nologin" && /^\// {print}' /etc/shells)"
+      l_skip_root="{{ if .Vars.ubtu26cis_dotdir_include_root }}no{{ else }}yes{{ end }}"
       awk -F: '{print $1 ":" $6 ":" $7}' /etc/passwd | while IFS=: read -r l_user l_home l_shell; do
+        [ "$l_skip_root" = yes ] && [ "$l_user" = root ] && continue
         printf '%s\n' "$l_valid" | grep -qxF -- "$l_shell" || continue
         [ -d "$l_home" ] || continue
         case "$(findmnt -no FSTYPE --target "$l_home" 2>/dev/null)" in
           nfs|nfs4|cifs|smbfs|smb3|fuse.sshfs|afs|ncpfs|glusterfs|ceph) continue ;;
         esac
         l_group="$(id -gn "$l_user")"
-        find "$l_home" -xdev -type f -name '.*' -print | while IFS= read -r l_file; do
+        find "$l_home" -xdev -type f -name '.*'{{ range .Vars.ubtu26cis_dotfile_exclusions }} ! -name '{{ . }}'{{ end }} -print | while IFS= read -r l_file; do
           set -- $(stat -Lc '%#a %U %G' "$l_file")
           case "${l_file##*/}" in
             .forward|.rhosts) echo "FAIL: $l_file exists"; continue ;;

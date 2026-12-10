@@ -2,33 +2,27 @@
 
 {{ if .Vars.ubtu26cis_level_1 }}
   {{ if .Vars.ubtu26cis_rule_5_3_3_3_1 }}
-file:
-  pwhistory_remember_common_passwd:
-    title: 5.3.3.3.1 | Ensure password history remember is configured | common-password
-    skip: {{ not .Vars.ubtu26cis_disruption_high }}
-    skip-reason: ubtu26cis_disruption_high is false, the role does not change the PAM configuration
-    path: /etc/pam.d/common-password
-    exists: true
-    contents:
-    - '/^\s*password\s*(requisite|required)\s*pam_pwhistory.so.*remember\s*=\s*(2[4-9]|[3-9][0-9]|[1-9][0-9]{2,})\b/'
-    meta:
-      server: 1
-      workstation: 1
-      CIS_ID:
-      - 5.3.3.3.1
-      NIST800-53R5: IA-5
 command:
-  pwhistory_remember_pam_configs:
-    title: 5.3.3.3.1 | Ensure password history remember is configured | pam_configs
+  pwhistory_remember:
+    title: 5.3.3.3.1 | Ensure password history remember is configured | pwhistory.conf or common-password
     skip: {{ not .Vars.ubtu26cis_disruption_high }}
     skip-reason: ubtu26cis_disruption_high is false, the role does not change the PAM configuration
-    exec:  for file in `awk '/Password-Type:/{ f = 1;next } /-Type:/{ f = 0 } f {if (/pam_pwhistory\.so/) print FILENAME}' /usr/share/pam-configs/*`; do grep pam_pwhistory $file | grep -v remember;  done
-    exit-status:
-      or:
-      - 0
-      - 1
+    exec: |
+      l_conf="$(awk -F= '/^[[:space:]]*remember[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); v = $2} END {print v}' /etc/security/pwhistory.conf 2>/dev/null)"
+      l_pam="$(grep -P -- '^\h*password\h+[^#\n\r]*\bpam_pwhistory\.so\b' /etc/pam.d/common-password 2>/dev/null | grep -oP '\bremember=\K[0-9]+' | tail -n 1)"
+      if [ -n "$l_conf" ] && [ -n "$l_pam" ]; then
+        echo "FAIL: remember is set in both /etc/security/pwhistory.conf ($l_conf) and /etc/pam.d/common-password ($l_pam)"
+      elif [ -n "$l_pam" ]; then
+        if [ "$l_pam" -ge 24 ]; then echo "OK: /etc/pam.d/common-password remember=$l_pam"; else echo "FAIL: /etc/pam.d/common-password remember=$l_pam"; fi
+      elif [ -n "$l_conf" ]; then
+        if [ "$l_conf" -ge 24 ] 2>/dev/null; then echo "OK: /etc/security/pwhistory.conf remember=$l_conf"; else echo "FAIL: /etc/security/pwhistory.conf remember=$l_conf"; fi
+      else
+        echo "FAIL: remember is not set"
+      fi
+    exit-status: 0
     stdout:
-    - '!/.*/'
+    - '/^OK: /'
+    - '!/^FAIL:/'
     meta:
       server: 1
       workstation: 1

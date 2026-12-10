@@ -26,8 +26,8 @@ file:
     path: /etc/dconf/db/{{ .Vars.ubtu26cis_dconf_db_name }}.d/locks/00-screensaver
     exists: true
     contents:
-    - '/org/gnome/desktop/session/idle-delay'
-    - '/org/gnome/desktop/screensaver/lock-delay'
+    - '/^\s*\/org\/gnome\/desktop\/session\/idle-delay\s*$/'
+    - '/^\s*\/org\/gnome\/desktop\/screensaver\/lock-delay\s*$/'
     meta:
       server: 1
       workstation: 1
