@@ -8,9 +8,9 @@ command:
     exec: grep -h system-locale /etc/audit/rules.d/*.rules; [ -d /etc/network/interfaces.d ] || echo "interfaces.d not present"
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -F path=/etc/network/interfaces -F perm=wa -k system-locale'
-    - '/(dir=\/etc\/network\/interfaces\.d -F perm=wa -k system-locale|interfaces\.d not present)/'
-    - '-a always,exit -F arch=b64 -F dir=/etc/netplan/ -F perm=wa -k system-locale'
+    - '/^\s*-a always,exit -F arch=b64 -F path=/etc/network/interfaces -F perm=wa -k system-locale\s*$/'
+    - '/(^\s*-a always,exit -F arch=b64 -F dir=\/etc\/network\/interfaces\.d -F perm=wa -k system-locale\s*$|^interfaces\.d not present$)/'
+    - '/^\s*-a always,exit -F arch=b64 -F dir=/etc/netplan/ -F perm=wa -k system-locale\s*$/'
     meta:
       server: 2
       workstation: 2

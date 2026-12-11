@@ -8,9 +8,7 @@ file:
     path: /boot/grub/grub.cfg
     exists: true
     contents:
-    - '/apparmor=1/'
-    - '/security=apparmor/'
-    - '!/apparmor=0/'
+    - '!/^\s*linux\s.*\bapparmor=0\b/'
     meta:
       server: 1
       workstation: 1
@@ -22,9 +20,51 @@ file:
     exists: true
     path: /etc/default/grub
     contents:
-    - '/^GRUB_CMDLINE_LINUX.*apparmor=1/'
-    - '/^GRUB_CMDLINE_LINUX.*security=apparmor/'
+    - '!/^\s*GRUB_CMDLINE_LINUX(_DEFAULT)?=.*\bapparmor=0\b/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.3.1.2
+      NIST800-53R5: AC-3
+command:
+  grub_d_app_armor:
+    title: 1.3.1.2 | Ensure AppArmor is enabled | grub.d
+    exec: |
+      find /etc/default/grub.d -maxdepth 1 -type f -name '*.cfg' -exec grep -HE '^[[:space:]]*GRUB_CMDLINE_LINUX(_DEFAULT)?=.*\bapparmor=0\b' {} + 2>/dev/null
+      echo check_done
+    exit-status: 0
+    stdout:
+    - '/^check_done$/'
     - '!/apparmor=0/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.3.1.2
+      NIST800-53R5: AC-3
+  apparmor_profiles_loaded:
+    title: 1.3.1.2 | Ensure AppArmor is enabled | profiles loaded
+    skip: {{ .Vars.ubtu26cis_apparmor_disable }}
+    skip-reason: ubtu26cis_apparmor_disable is true, the role does not enable AppArmor
+    exec: apparmor_status 2>/dev/null | grep 'profiles are loaded'
+    exit-status: 0
+    stdout:
+    - '/^\s*[1-9][0-9]* profiles are loaded/'
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID:
+      - 1.3.1.2
+      NIST800-53R5: AC-3
+service:
+  apparmor_service_enabled:
+    title: 1.3.1.2 | Ensure AppArmor is enabled | service
+    skip: {{ .Vars.ubtu26cis_apparmor_disable }}
+    skip-reason: ubtu26cis_apparmor_disable is true, the role does not enable AppArmor
+    name: apparmor.service
+    enabled: true
+    running: true
     meta:
       server: 1
       workstation: 1

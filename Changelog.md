@@ -2,6 +2,31 @@
 
 ## CIS Benchmark 1.0.0
 
+## December 2026 - QA fixes
+
+- 1.1.2.1.2 - 1.1.2.1.4: skipped with a reason when /tmp is not mounted
+- 1.1.2.2.x - 1.1.2.7.x: fstab option patterns anchored to active lines
+- 1.3.1.2: apparmor=0 absent in grub.cfg, default grub and grub.d; apparmor service and profiles checked
+- 1.3.1.2: service and profile checks skipped with a reason when ubtu26cis_apparmor_disable
+- 1.7.3, 1.7.5: dconf lock patterns anchored
+- 1.7.6: XDMCP check scoped to the lowercase xdmcp block
+- 5.1.5: sshd -T check; skipped with a reason when no allow or deny list is set
+- 5.3.3.1.1: deny 5 accepted
+- 5.3.3.1.2: unlock_time 0 or 900 and more
+- 5.3.3.1.3: root_unlock_time 60 and more
+- 5.3.3.2.x: no pwquality.conf.d file no longer fails the check
+- 5.3.3.3.1: remember from pwhistory.conf or common-password, not both
+- 6.2.1.3, 6.2.1.4: every grub.cfg entry checked, backlog limit at least 8192
+- 6.2.1.3, 6.2.1.4: default grub patterns anchored to GRUB_CMDLINE_LINUX
+- 6.2.3.x: rules-file patterns anchored with grep -h, auid!= accepts unset, -1, 4294967295
+- 6.2.3.x: auid reads min_int_uid
+- 7.1.8: skipped with a reason when /etc/gshadow- does not exist
+- 7.2.1: fails when any account is not shadowed
+- 7.2.2: empty password pattern anchored
+- 7.2.10: ubtu26cis_dotfile_exclusions honoured
+- 7.2.10: root skipped when ubtu26cis_dotdir_include_root is false
+- vars/CIS.yml: min_int_uid, ubtu26cis_dotfile_exclusions; sshd allow/deny defaults empty
+
 ## November 2026 - QA fixes
 
 - run_audit.sh uses syver v0.20.0 by default

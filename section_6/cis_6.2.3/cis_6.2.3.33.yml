@@ -5,11 +5,11 @@
 command:
   auditd_33_config:
     title: 6.2.3.33 | Ensure kernel "delete_module" loading unloading and modification is collected | Config
-    exec: grep kernel_modules /etc/audit/rules.d/*.rules
+    exec: grep -h kernel_modules /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -S delete_module -F auid>=1000 -F auid!=unset -k kernel_modules'
-    - '-a always,exit -F arch=b32 -S delete_module -F auid>=1000 -F auid!=unset -k kernel_modules'
+    - '/^\s*-a always,exit -F arch=b64 -S delete_module -F auid>={{ .Vars.min_int_uid }} -F auid!=(unset|-1|4294967295) -k kernel_modules\s*$/'
+    - '/^\s*-a always,exit -F arch=b32 -S delete_module -F auid>={{ .Vars.min_int_uid }} -F auid!=(unset|-1|4294967295) -k kernel_modules\s*$/'
     meta:
       server: 2
       workstation: 2

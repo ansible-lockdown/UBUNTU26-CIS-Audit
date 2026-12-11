@@ -30,7 +30,7 @@ file:
     path: /etc/dconf/db/{{ .Vars.ubtu26cis_dconf_db_name }}.d/locks/00-autorun_lock
     exists: true
     contents:
-    - '/org/gnome/desktop/media-handling/autorun-never'
+    - '/^\s*\/org\/gnome\/desktop\/media-handling\/autorun-never\s*$/'
     meta:
       server: 1
       workstation: 1

@@ -5,11 +5,11 @@
 command:
   auditd_26_config:
     title: 6.2.3.26 | Ensure events that modify the system's Mandatory Access Controls are collected | Config
-    exec: grep MAC-policy /etc/audit/rules.d/*.rules
+    exec: grep -h MAC-policy /etc/audit/rules.d/*.rules
     exit-status: 0
     stdout:
-    - '-a always,exit -F arch=b64 -F dir=/etc/apparmor -F perm=wa -k MAC-policy'
-    - '-a always,exit -F arch=b64 -F dir=/etc/apparmor.d -F perm=wa -k MAC-policy'
+    - '/^\s*-a always,exit -F arch=b64 -F dir=/etc/apparmor -F perm=wa -k MAC-policy\s*$/'
+    - '/^\s*-a always,exit -F arch=b64 -F dir=/etc/apparmor\.d -F perm=wa -k MAC-policy\s*$/'
     meta:
       server: 2
       workstation: 2

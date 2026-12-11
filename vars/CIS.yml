@@ -26,6 +26,9 @@ system_type: Server
 #  to enable rules that may have IO impact on a system e.g. full filesystem scans or CPU heavy
 run_heavy_tests: true
 
+# UID_MIN for the audit rule auid tests; the role bridges the discovered value
+min_int_uid: 1000
+
 ##
 ## Rule-specific switches
 ##
@@ -684,10 +687,12 @@ ubtu26cis_system_is_log_server: false
 ### Section 5
 # Note the following to understand precedence and layout
 
-ubtu26cis_sshd_allow_users: 'AllowUsers'
-ubtu26cis_sshd_allow_groups: 'AllowGroups'
-ubtu26cis_sshd_deny_users: 'DenyUsers'
-ubtu26cis_sshd_deny_groups: 'DenyGroups'
+# 5.1.5 each set value (e.g. 'AllowUsers user1') must be in the sshd CIS conf
+# file and sshd -T; all empty skips 5.1.5 with a reason
+ubtu26cis_sshd_allow_users: ''
+ubtu26cis_sshd_allow_groups: ''
+ubtu26cis_sshd_deny_users: ''
+ubtu26cis_sshd_deny_groups: ''
 
 ubtu26cis_sshd_client_alive_interval: 15
 ubtu26cis_sshd_client_alive_count_max: 3
@@ -740,4 +745,6 @@ ubtu26cis_logfile_perms_exclude: []
 ubtu26cis_exclude_unowned_search_path: '\( ! -path "/run/user/*" -a ! -path "/proc/*" -a ! -path "*/containerd/*" -a ! -path "*/kubelet/pods/*" -a ! -path "*/kubelet/plugins/*" -a ! -path "/sys/fs/cgroup/memory/*" -a ! -path "/var/*/private/*" -a ! -path "/snap/*" \)'
 # 7.2.10 and 7.2.11 dot file and directory permissions are only changed when true
 ubtu26cis_dotperm_ansiblemanaged: true
+# 7.2.10 dot file names the role leaves unchanged (e.g. ['.xinitrc'])
+ubtu26cis_dotfile_exclusions: []
 ubtu26cis_dotdir_include_root: true

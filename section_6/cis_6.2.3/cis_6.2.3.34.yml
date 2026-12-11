@@ -5,7 +5,7 @@
 command:
   auditd_load_on_error:
     title: 6.2.3.34 | Ensure the audit configuration is loaded regardless of errors
-    exec: 'grep "^-c" /etc/audit/rules.d/*.rules'
+    exec: 'grep -h "^-c" /etc/audit/rules.d/*.rules'
     exit-status: 0
     stdout:
     - '-c'
