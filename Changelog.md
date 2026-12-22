@@ -4,6 +4,11 @@
 
 ## December 2026 - QA fixes
 
+- 2.3.3.1: sources.d files checked as loaded by chrony.conf
+- 5.4.1.1: PASS_MAX_DAYS 1 - 365, larger values fail
+- 5.4.1.2: PASS_MIN_DAYS 1 and more
+- 5.4.1.3: PASS_WARN_AGE 7 and more
+- 5.4.1.5: INACTIVE 0 - 45
 - 1.1.2.1.2 - 1.1.2.1.4: skipped with a reason when /tmp is not mounted
 - 1.1.2.2.x - 1.1.2.7.x: fstab option patterns anchored to active lines
 - 1.3.1.2: apparmor=0 absent in grub.cfg, default grub and grub.d; apparmor service and profiles checked

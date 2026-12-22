@@ -34,6 +34,38 @@ file:
       NIST800-53R5:
       - AU-3
       - AU-12
+command:
+  chrony_sources_loaded:
+    title: 2.3.3.1 | Ensure chrony is configured | server or pool loaded through chrony.conf
+    exec: |
+      l_files="/etc/chrony/chrony.conf"
+      for l_loc in $(awk '$1 ~ /^(confdir|sourcedir)$/ {print $2}' /etc/chrony/chrony.conf 2>/dev/null); do
+        [ -d "$l_loc" ] || continue
+        for l_file in $(find -L "$l_loc" -type f 2>/dev/null); do
+          l_files="$l_files $(readlink -f "$l_file")"
+        done
+      done
+      for l_file in $l_files; do
+        grep -Eqi '^[[:space:]]*(server|pool)([[:space:]]+|[[:space:]]*:[[:space:]]*).+' "$l_file" 2>/dev/null && echo "SOURCE: $l_file"
+      done
+      echo "scan_done"
+    exit-status: 0
+    stdout:
+    - '/^scan_done$/'
+    - '/^SOURCE: /'
+    {{- if .Vars.ubtu26cis_time_pool }}
+    - '/^SOURCE: \/etc\/chrony\/sources.d\/pool.sources$/'
+    {{- end }}
+    {{- if .Vars.ubtu26cis_time_servers }}
+    - '/^SOURCE: \/etc\/chrony\/sources.d\/server.sources$/'
+    {{- end }}
+    meta:
+      server: 1
+      workstation: 1
+      CIS_ID: 2.3.3.1
+      NIST800-53R5:
+      - AU-3
+      - AU-12
     {{ end }}
   {{ end }}
 {{ end }}
