@@ -719,6 +719,11 @@ ubtu26cis_sudoers_exclude_nopasswd_list:
 # set sugroup if differs from wheel
 ubtu26cis_sugroup: nosugroup
 
+# Accounts that must keep su access (e.g. a password reconciliation account) are listed here and become
+# the only members of ubtu26cis_sugroup. Any member set here is an exception to the benchmark and needs a
+# documented site reason. Default empty, as CIS requires.
+ubtu26cis_sugroup_members: []
+
 # var log location variable
 ubtu26cis_varlog_location: "/var/log/sudo.log"
 

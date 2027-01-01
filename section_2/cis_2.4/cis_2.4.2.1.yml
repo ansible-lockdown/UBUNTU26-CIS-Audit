@@ -5,10 +5,10 @@
 command:
   at_deny:
     title: 2.4.2.1 | Ensure access to at is configured | at.deny
-    exec: if [ -e /etc/at.deny ]; then stat -Lc '%a %U %G' /etc/at.deny; else echo absent; fi
+    exec: if ! dpkg-query -s at >/dev/null 2>&1; then echo "at not installed"; elif [ -e /etc/at.deny ]; then stat -Lc '%a %U %G' /etc/at.deny; else echo absent; fi
     exit-status: 0
     stdout:
-    - '/^(absent|[0-6][0-4]0 root (root|daemon))$/'
+    - '/^(at not installed|absent|[0-6][0-4]0 root (root|daemon))$/'
     meta:
       server: 1
       workstation: 1

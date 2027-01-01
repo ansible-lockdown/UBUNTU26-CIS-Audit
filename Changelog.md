@@ -4,6 +4,23 @@
 
 ## December 2026 - QA fixes
 
+- 1.5.3, 1.5.8: stricter values accepted, live and configured
+- 2.4.1.9: cron.deny permissions tested
+- 2.4.2.1: at.deny passed when at is not installed
+- 3.1.1: every grub.cfg entry checked
+- 3.1.2: wireless module blacklisted and not loaded
+- 5.1.5: list values quoted
+- 5.2.2: use_pty found inside an option list
+- 5.2.4: continuation lines joined
+- 5.2.7: su group members compared with ubtu26cis_sugroup_members
+- 5.3.3.2.3: any compliant class or credit setting accepted
+- 5.4.1.6: accounts with a password hash only
+- 6.1.2.6: spaced and legacy receive settings found
+- 6.2.2.1: max_log_file accepts any value above 0
+- 7.1.11, 7.1.12: container storage skipped
+- 7.1.12: subuid and subgid ranges skipped
+- vars/CIS.yml: ubtu26cis_sugroup_members
+- README: benchmark name corrected
 - 2.3.3.1: sources.d files checked as loaded by chrony.conf
 - 5.4.1.1: PASS_MAX_DAYS 1 - 365, larger values fail
 - 5.4.1.2: PASS_MIN_DAYS 1 and more

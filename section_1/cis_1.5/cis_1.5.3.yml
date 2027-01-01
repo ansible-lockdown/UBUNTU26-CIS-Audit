@@ -5,7 +5,8 @@
 kernel-param:
   kernel.yama.ptrace_scope:
     title: 1.5.3 | Ensure kernel.yama.ptrace_scope is configured | sysctl_live
-    value: '1'
+    value:
+      match-regexp: '^[1-3]$'
     meta:
       server: 1
       workstation: 1
@@ -18,9 +19,10 @@ command:
       or:
       - 0
       - 2
-    exec: 'grep "^kernel\.yama.ptrace_scope" $([ -f /etc/sysctl.conf ] && echo /etc/sysctl.conf) /etc/sysctl.d/* | cut -d ":" -f2'
+    exec: 'grep -hE "^\s*kernel[./]yama[./]ptrace_scope\s*=" $([ -f /etc/sysctl.conf ] && echo /etc/sysctl.conf) /etc/sysctl.d/*'
     stdout:
-    - '/kernel.yama.ptrace_scope\s*=\s*1/'
+    - '/^\s*kernel[.\/]yama[.\/]ptrace_scope\s*=\s*[1-3]\s*$/'
+    - '!/^\s*kernel[.\/]yama[.\/]ptrace_scope\s*=\s*0*(0|[4-9]|\d{2,})\s*$/'
     meta:
       server: 1
       workstation: 1
